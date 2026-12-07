@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TripCardComponent } from '../trip-card/trip-card.component';
 
 import { TripDataService } from '../services/trip-data.service';
+import { AuthenticationService } from '../services/authentication.service';
 import { Trip } from '../models/trip';
 import { Router } from '@angular/router';
 
@@ -22,7 +23,8 @@ export class TripListingComponent implements OnInit {
 
   constructor(
     private tripDataService: TripDataService,
-    private router: Router
+    private router: Router,
+    private authenticationService: AuthenticationService
     ) {
     console.log('trip-listing constructor');
   }
@@ -30,6 +32,11 @@ export class TripListingComponent implements OnInit {
   // goes to the add trip page when the Add Trip button is pressed
   public addTrip(): void {
     this.router.navigate(['add-trip']);
+  }
+
+  // lets the html know if the Add Trip button should show
+  public isLoggedIn(): boolean {
+    return this.authenticationService.isLoggedIn();
   }
 
   // gets the trips from the api and saves them in the trips variable

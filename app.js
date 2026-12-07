@@ -1,3 +1,6 @@
+// reads the secret from the .env file
+require('dotenv').config();
+
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -17,6 +20,10 @@ var apiRouter = require('./app_api/routes/index');
 // Bring in the database
 require('./app_api/models/db');
 
+// Wire in our authentication module
+var passport = require('passport');
+require('./app_api/config/passport');
+
 var app = express();
 
 // view engine setup
@@ -33,11 +40,12 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(passport.initialize());
 
 // Enable CORS so the Angular admin site (port 4200) can call the api
 app.use('/api', (req, res, next) => {
   res.header('Access-Control-Allow-Origin', 'http://localhost:4200');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
   next();
 });
@@ -48,6 +56,17 @@ app.use('/users', usersRouter);
 app.use('/travel', travelRouter);
 // connects the /api url to the api router
 app.use('/api', apiRouter);
+
+// Catch unauthorized error and create 401
+app.use((err, req, res, next) => {
+  if(err.name === 'UnauthorizedError') {
+    res
+      .status(401)
+      .json({"message": err.name + ": " + err.message});
+  } else {
+    next(err); // any other error goes on to the normal error handler
+  }
+});
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
